@@ -1,26 +1,68 @@
 import React, { useState } from 'react'
+import { Navigate } from 'react-router-dom'
+import axios from 'axios'
 import Perks from './Perks';
-// import axios from "axios";
+import { useUserContext } from '../contexts/UserContext.jsx'
 
 const NewPlace = () => {
 
+    const { user } = useUserContext()
     const [title, setTitle] = useState("");
     const [city, setCity] = useState("");
-    const [photos, setPhotos] = useState("");
+    const [perks, setPerks] = useState([]);
+    const [photos, setPhotos] = useState([]);
     const [description, setDescription] = useState("");
     const [extras, setExtras] = useState("");
     const [price, setPrice] = useState("");
     const [checkin, setCheckin] = useState("");
     const [checkout, setCheckout] = useState("");
     const [guests, setGuests] = useState("");
+    const [redirect, setRedirect] = useState(false);
 
-    const handleSubmit = (e) => {
+    const handleSubmit = async (e) => {
         e.preventDefault()
 
-        // const newPlace = await axios.post('/places', {
-            
-        // })
+        if (
+            title &&
+            city &&
+            //photos.length > 0 &&
+            description &&
+            price &&
+            checkin &&
+            checkout &&
+            guests
+        ) {
+            console.log('Todos estão preenchidos.');
+        } else {
+            alert('Preencha todas as informações antes de enviar!')
+        }
+
+        try {
+            const newPlace = await axios.post('/places', {
+                owner: user._id,
+                title ,
+                city ,
+                photos,
+                description ,
+                extras ,
+                perks,
+                price,
+                checkin ,
+                checkout ,
+                guests,
+            })
+            console.log(newPlace);
+            setRedirect(true);
+        } catch (error) {
+
+            console.error(error);
+            alert('DEU ERRO AO TENTAR CRIAR UM NOVO LUGAR')
+
+        }
+
     }
+
+    if (redirect) return <Navigate to="/account/places" />
 
     return (
         <form onSubmit={handleSubmit} className='w-full px-8 flex flex-col gap-6'>
@@ -35,7 +77,7 @@ const NewPlace = () => {
                     className='border border-gray-300 px-4 py-2 rounded-full'
                     value={title}
                     id='title'
-                    onClick={(e) => setTitle(e.target.value)}
+                    onChange={(e) => setTitle(e.target.value)}
                 />
 
             </div>
@@ -50,7 +92,7 @@ const NewPlace = () => {
                     className='border border-gray-300 px-4 py-2 rounded-full'
                     value={city}
                     id='city'
-                    onClick={(e) => setCity(e.target.value)}
+                    onChange={(e) => setCity(e.target.value)}
                 />
 
             </div>
@@ -67,7 +109,7 @@ const NewPlace = () => {
                         className='border border-gray-300 px-4 py-2 rounded-full grow'
                         id='photos'
                         value={photos}
-                        onClick={(e) => setPhotos(e.target.value)}
+                        onChange={(e) => setPhotos(e.target.value)}
                     />
                     <button className='transition hover:bg-gray-200 cursor-pointer border border-gray-300 px-4 py-2 rounded-full bg-gray-300 font-semibold'>Enviar Foto</button>
 
@@ -97,12 +139,12 @@ const NewPlace = () => {
                     className='border border-gray-300 px-4 py-2 rounded-2xl h-36 resize-none'
                     value={description}
                     id='description'
-                    onClick={(e) => setDescription(e.target.value)}
+                    onChange={(e) => setDescription(e.target.value)}
                 />
 
             </div>
 
-            <Perks />
+            <Perks {... { perks, setPerks }} />
 
             <div className='flex flex-col gap-1'>
 
@@ -113,7 +155,7 @@ const NewPlace = () => {
                     className='border border-gray-300 px-4 py-2 rounded-2xl h-36 resize-none'
                     value={extras}
                     id='extras'
-                    onClick={(e) => setExtras(e.target.value)}
+                    onChange={(e) => setExtras(e.target.value)}
                 />
 
             </div>
@@ -133,7 +175,7 @@ const NewPlace = () => {
                             className='border border-gray-300 px-4 py-2 rounded-full'
                             value={price}
                             id='price'
-                            onClick={(e) => setPrice(e.target.value)}
+                            onChange={(e) => setPrice(e.target.value)}
                         />
                     </div>
 
@@ -146,7 +188,7 @@ const NewPlace = () => {
                             className='border border-gray-300 px-4 py-2 rounded-full'
                             value={checkin}
                             id='checkin'
-                            onClick={(e) => setCheckin(e.target.value)}
+                            onChange={(e) => setCheckin(e.target.value)}
                         />
                     </div>
 
@@ -159,7 +201,7 @@ const NewPlace = () => {
                             className='border border-gray-300 px-4 py-2 rounded-full'
                             value={checkout}
                             id='checkout'
-                            onClick={(e) => setCheckout(e.target.value)}
+                            onChange={(e) => setCheckout(e.target.value)}
                         />
                     </div>
 
@@ -172,7 +214,7 @@ const NewPlace = () => {
                             className='border border-gray-300 px-4 py-2 rounded-full'
                             value={guests}
                             id='guests'
-                            onClick={(e) => setGuests(e.target.value)}
+                            onChange={(e) => setGuests(e.target.value)}
                         />
 
                     </div>

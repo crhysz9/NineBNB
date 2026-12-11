@@ -1,11 +1,13 @@
 import React from 'react';
-import { useParams, Link } from 'react-router-dom';
+import { useParams, Link, Navigate } from 'react-router-dom';
 import AccProfile from '../components/AccProfile';
 import AccPlaces from '../components/AccPlaces';
+import { useUserContext } from '../contexts/UserContext';
 
 const Account = () => {
 
     const { subpage } = useParams();
+    const { user } = useUserContext()
 
     const buttonClass = (button) => {
 
@@ -16,6 +18,7 @@ const Account = () => {
         return finalClass;
     }
 
+    if (!user) return <Navigate to='/login' />
     return(
         <section className='p-8'>
             <div className='max-w-7xl mx-auto flex flex-col gap-8 items-center'>
