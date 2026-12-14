@@ -8,6 +8,7 @@ export const useUserContext = () => useContext(UserContext);
 export const UserContextProvider = ({ children }) => {
 
   const [user, setUser] = useState(null);
+  const [ready, setReady] = useState(false);
 
   useEffect(() =>{
 
@@ -15,6 +16,7 @@ export const UserContextProvider = ({ children }) => {
 
       const { data } = await axios.get('/users/profile');
       setUser(data)
+      setReady(true);
 
     };
 
@@ -23,7 +25,7 @@ export const UserContextProvider = ({ children }) => {
   }, []);
 
   return (
-    <UserContext.Provider value={{ user, setUser }}>
+    <UserContext.Provider value={{ user, setUser, ready }}>
       {children}
     </UserContext.Provider>
   );
